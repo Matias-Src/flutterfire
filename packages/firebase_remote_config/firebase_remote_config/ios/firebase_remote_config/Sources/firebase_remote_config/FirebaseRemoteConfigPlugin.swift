@@ -208,11 +208,12 @@ public class FirebaseRemoteConfigPlugin: NSObject, FlutterPlugin, FlutterStreamH
     }
     let remoteConfig = getRemoteConfig(from: appName)
     listenersMap[appName] = remoteConfig.addOnConfigUpdateListener { update, error in
-      if let error {
-        print("Remote Config update error: \(error.localizedDescription)")
-        return
-      }
-      if let update {
+      DispatchQueue.main.async {
+        if let error {
+          events(FlutterError(code: "...", message: error.localizedDescription, details: nil))
+          return
+        }
+        guard let update else { return }
         events(Array(update.updatedKeys))
       }
     }
